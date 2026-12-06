@@ -1,12 +1,49 @@
 # GameDataStream
+
 A subclass of [QDataStream](https://doc.qt.io/qt-6/qdatastream.html) intended to make handling video game assets easier.
 
-Changes include the following:
-* Adds platform-based endianness differentiation
-* Adds platform-based 32/64 bit pointer length differentiation
-* Adds read/write support for pointers, size_t, and strings (both fixed-length and null-terminated)
-* Makes [QIODevice](https://doc.qt.io/qt-6/qiodevice.html)'s `seek()`, `peek()`, `pos()`, `open()`, and `close()` available without calling `device()`
-* Adds `skip()` for arbitrary-length skips (based on `QIODevice::seek()`—`QIODevice::skip()` behaves differently)
-* Overloads `readRawData()` to read into another DataStream's device (useful for maintaining a buffer with unknown data and/or padding)
+Its main features include updated pointer and string handling, along with platform-based byte order and bit width differentiation.
 
-This is by no means perfect or complete, but it's done everything I need it to so far. If someone else ends up using this, feel free to open a pull request with any changes you want added.
+## Usage
+
+You must have [Qt 6](https://doc.qt.io/qt-6/get-and-install-qt.html) installed, preferably with it in PATH and with `CMAKE_PREFIX_PATH` set.
+
+To retrieve GameDataStream for use in your project, use FetchContent and link the library:
+
+```cmake
+include(FetchContent)
+find_package(Qt6 COMPONENTS Core REQUIRED)
+FetchContent_Declare(
+  GameDataStream
+  GIT_REPOSITORY https://github.com/burninrubber0/GameDataStream.git
+  GIT_TAG        v2.0.0 # Or whichever is the latest version
+)
+FetchContent_MakeAvailable(GameDataStream)
+# ...
+target_link_libraries(ExampleProject PRIVATE GameDataStream::GameDataStream Qt6::Core)
+```
+
+Then, in your code:
+
+```cpp
+#include <gamedatastream.h>
+#include <QFile>
+// ...
+auto file = QFile("C:\\Example.bin");
+auto stream = GameDataStream(&file, GameDataStream::Platform::PC64);
+```
+
+From there, usage is similar to QDataStream. Further documentation is available on the [wiki](https://github.com/burninrubber0/GameDataStream/wiki).
+
+## Building
+
+Assuming CMake is in PATH:
+
+```sh
+cd /path/to/gamedatastream
+cmake -B build
+```
+
+## Compatibility
+
+For projects using older versions, 2.0.0 introduced several breaking and potentially breaking changes. The previous version of GameDataStream remains available on the [v1 branch](https://github.com/burninrubber0/GameDataStream/tree/v1).
